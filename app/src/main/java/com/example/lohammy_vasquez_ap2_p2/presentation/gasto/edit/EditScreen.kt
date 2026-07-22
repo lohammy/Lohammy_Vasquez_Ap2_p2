@@ -3,7 +3,6 @@ package com.example.lohammy_vasquez_ap2_p2.presentation.gasto.edit
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -37,12 +36,16 @@ fun EditScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (gastoId == 0) "Nuevo Gasto" else "Editar Gasto") },
+                title = { Text(if (gastoId == 0) "Nuevo Gasto" else "Modificar Gasto") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atras")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             )
         }
     ) { innerPadding ->
@@ -51,7 +54,7 @@ fun EditScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedTextField(
                 value = uiState.suplidor,
@@ -59,14 +62,16 @@ fun EditScreen(
                 label = { Text("Suplidor") },
                 modifier = Modifier.fillMaxWidth(),
                 isError = uiState.errorSuplidor != null,
-                supportingText = { uiState.errorSuplidor?.let { Text(it) } }
+                supportingText = { uiState.errorSuplidor?.let { Text(it) } },
+                singleLine = true
             )
 
             OutlinedTextField(
                 value = uiState.ncf,
                 onValueChange = { viewModel.onEvent(EditUiEvent.NcfChanged(it)) },
-                label = { Text("NCF") },
-                modifier = Modifier.fillMaxWidth()
+                label = { Text("NCF (Opcional)") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
             )
 
             OutlinedTextField(
@@ -74,7 +79,8 @@ fun EditScreen(
                 onValueChange = { viewModel.onEvent(EditUiEvent.ItbisChanged(it)) },
                 label = { Text("ITBIS") },
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true
             )
 
             OutlinedTextField(
@@ -84,7 +90,8 @@ fun EditScreen(
                 modifier = Modifier.fillMaxWidth(),
                 isError = uiState.errorMonto != null,
                 supportingText = { uiState.errorMonto?.let { Text(it) } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true
             )
 
             Spacer(modifier = Modifier.weight(1f))
@@ -92,17 +99,22 @@ fun EditScreen(
             Button(
                 onClick = { viewModel.onEvent(EditUiEvent.SaveGasto) },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !uiState.isLoading
+                enabled = !uiState.isLoading,
+                shape = MaterialTheme.shapes.medium
             ) {
                 if (uiState.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
                 } else {
-                    Text("Guardar")
+                    Text("Guardar Registro")
                 }
             }
 
             uiState.errorMessage?.let {
-                Text(text = it, color = MaterialTheme.colorScheme.error)
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
             }
         }
     }

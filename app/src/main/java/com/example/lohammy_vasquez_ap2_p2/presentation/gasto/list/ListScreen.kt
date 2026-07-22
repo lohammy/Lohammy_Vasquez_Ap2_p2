@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.lohammy_vasquez_ap2_p2.domain.model.Gasto
 import com.example.lohammy_vasquez_ap2_p2.ui.theme.Lohammy_Vasquez_Ap2_p2Theme
+import java.util.Locale
 
 @Composable
 fun ListScreen(
@@ -48,11 +49,21 @@ fun ListContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Lista de Gastos") })
+            TopAppBar(
+                title = { Text("Registro de Gastos", style = MaterialTheme.typography.titleLarge) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { onEvent(ListUiEvent.OnAddGasto) }) {
-                Icon(Icons.Default.Add, contentDescription = "Agregar Gasto")
+            FloatingActionButton(
+                onClick = { onEvent(ListUiEvent.OnAddGasto) },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Agregar")
             }
         }
     ) { innerPadding ->
@@ -67,43 +78,43 @@ fun ListContent(
                 }
             } else if (uiState.error != null) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = uiState.error, color = Color.Red)
+                    Text(text = uiState.error, color = MaterialTheme.colorScheme.error)
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
                     items(uiState.gastos) { gasto ->
                         GastoItem(
                             gasto = gasto,
                             onClick = { onEvent(ListUiEvent.OnGastoClick(gasto.gastoId)) }
                         )
-                        HorizontalDivider()
                     }
                 }
 
-                // Summary section
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                // Simplified Summary
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    tonalElevation = 8.dp
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(text = "Conteo:", fontWeight = FontWeight.Bold)
-                            Text(text = "${uiState.count}")
+                    Row(
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(text = "Gastos: ${uiState.count}", style = MaterialTheme.typography.bodyMedium)
                         }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(text = "Total:", fontWeight = FontWeight.Bold)
-                            Text(text = "$${uiState.totalAmount}")
-                        }
+                        Text(
+                            text = "Total: $${String.format(Locale.getDefault(), "%.2f", uiState.totalAmount)}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
             }
@@ -116,27 +127,21 @@ fun GastoItem(
     gasto: Gasto,
     onClick: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = "ID: ${gasto.gastoId}", fontWeight = FontWeight.Bold)
-            Text(text = gasto.fecha.split("T")[0], fontSize = 12.sp, color = Color.Gray)
+    ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
+        headlineContent = { Text(gasto.suplidor, fontWeight = FontWeight.SemiBold) },
+        supportingContent = { Text("NCF: ${gasto.ncf ?: "N/A"}") },
+        overlineContent = { Text(gasto.fecha.take(10), fontSize = 11.sp) },
+        trailingContent = {
+            Text(
+                text = "$${gasto.monto}",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.secondary
+            )
         }
-        Text(text = "Suplidor: ${gasto.suplidor}", fontSize = 16.sp)
-        Text(
-            text = "Monto: $${gasto.monto}",
-            modifier = Modifier.align(Alignment.End),
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold
-        )
-    }
+    )
+    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp)
 }
 
 @Preview(showBackground = true)
@@ -146,11 +151,11 @@ fun ListScreenPreview() {
         ListContent(
             uiState = ListUiState(
                 gastos = listOf(
-                    Gasto(1, "2026-07-22T00:00:00", "Suplidor A", "123", 18.0, 100.0),
-                    Gasto(2, "2026-07-22T00:00:00", "Suplidor B", "456", 36.0, 200.0)
+                    Gasto(1, "2026-07-22", "Suplidor Ejemplo", "B0100000001", 18.0, 1500.0),
+                    Gasto(2, "2026-07-23", "Otro Suplidor", null, 0.0, 500.0)
                 ),
                 count = 2,
-                totalAmount = 300.0
+                totalAmount = 2000.0
             ),
             onEvent = {}
         )
