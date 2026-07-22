@@ -8,8 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import com.example.lohammy_vasquez_ap2_p2.ui.DetailXScreen
-import com.example.lohammy_vasquez_ap2_p2.ui.ListXScreen
+import com.example.lohammy_vasquez_ap2_p2.presentation.gasto.edit.EditScreen
+import com.example.lohammy_vasquez_ap2_p2.presentation.gasto.list.ListScreen
 
 @Composable
 fun NavigationDisplay (
@@ -21,13 +21,20 @@ fun NavigationDisplay (
         modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding),
+        onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
-            entry<Screen.ListX> {
-                ListXScreen()
+            entry<Screen.GastoList> {
+                ListScreen(
+                    onAddGasto = { backStack.add(Screen.GastoEdit(0)) },
+                    onEditGasto = { id -> backStack.add(Screen.GastoEdit(id)) }
+                )
             }
 
-            entry<Screen.DetailX> { key ->
-                DetailXScreen()
+            entry<Screen.GastoEdit> { key ->
+                EditScreen(
+                    gastoId = key.gastoId,
+                    onNavigateBack = { backStack.removeLastOrNull() }
+                )
             }
         }
     )
