@@ -1,10 +1,10 @@
 package com.example.lohammy_vasquez_ap2_p2.mapper
 
-import com.example.lohammy_vasquez_ap2_p2.data.remote.dto.GastoRequest
-import com.example.lohammy_vasquez_ap2_p2.data.remote.dto.GastoResponse
+import com.example.lohammy_vasquez_ap2_p2.data.remote.GastosRequest
+import com.example.lohammy_vasquez_ap2_p2.data.remote.GastosResponse
 import com.example.lohammy_vasquez_ap2_p2.domain.model.Gasto
 
-fun GastoResponse.toDomain(): Gasto {
+fun GastosResponse.toDomain(): Gasto {
     return Gasto(
         gastoId = gastoId,
         fecha = fecha,
@@ -15,8 +15,8 @@ fun GastoResponse.toDomain(): Gasto {
     )
 }
 
-fun Gasto.toRequest(): GastoRequest {
-    return GastoRequest(
+fun Gasto.toRequest(): GastosRequest {
+    return GastosRequest(
         fecha = fecha,
         suplidor = suplidor,
         ncf = ncf,
