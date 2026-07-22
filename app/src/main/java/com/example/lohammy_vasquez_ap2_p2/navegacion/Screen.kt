@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
 sealed class Screen: NavKey {
 
     @Serializable
-    object ListX: Screen()
+    data object GastoList: Screen()
 
     @Serializable
-    data class DetailX(val id: Int): Screen()
+    data class GastoEdit(val gastoId: Int): Screen()
 }
