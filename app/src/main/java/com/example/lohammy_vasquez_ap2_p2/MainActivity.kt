@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Lohammy_Vasquez_Ap2_p2Theme {
-                val backStack = remember { NavBackStack<Screen>(Screen.ListX) }
+                val backStack = remember { NavBackStack<Screen>(Screen.GastoList) }
                 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     NavigationDisplay(
